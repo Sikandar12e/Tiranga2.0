@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>India Flag – Animated with Rotating Ashoka Chakra</title>
+  <style>
+    /* ======= Reset & Layout ======= */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { background:#000; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+
+    .stage {
+      position: relative;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: #000;
+      isolation: isolate;
+    }
+
+    /* ======= Animated Tricolor Background (with optional image) ======= */
+    .flag-bg::before,
+    .flag-bg::after {
+      content: "";
+      position: absolute; inset: 0;
+      z-index: 0;
+    }
+
+    /* Layer 1: your flag image (place a file named flag.jpg next to this HTML) */
+    .flag-bg::before {
+      background: url("flag.jpg") center/cover no-repeat;
+      filter: contrast(1.1) saturate(1.05);
+      opacity: .45; /* make the SVG tricolor visible on top */
+      animation: slow-pan 20s ease-in-out infinite alternate;
+    }
+
+    /* Layer 2: smokey tricolor made with gradients */
+    .flag-bg::after {
+      background:
+        radial-gradient(120% 60% at 20% 20%, rgba(255,153,0,.9), transparent 60%),
+        radial-gradient(120% 60% at 80% 20%, rgba(0,128,255,.9), transparent 60%),
+        linear-gradient(0deg, rgba(19,136,8,.95) 0 33.33%, rgba(255,255,255,.95) 33.33% 66.66%, rgba(255,153,0,.95) 66.66% 100%);
+      mix-blend-mode: screen;
+      filter: blur(12px) saturate(1.1);
+      animation: drift 8s ease-in-out infinite alternate;
+      opacity: 0.95;
+    }
+
+    @keyframes slow-pan {
+      from { transform: scale(1.06) translateX(-1%); }
+      to   { transform: scale(1.12) translateX(1%); }
+    }
+    @keyframes drift {
+      from { transform: translate3d(-2%, -1%, 0) scale(1.03); }
+      to   { transform: translate3d(2%, 1%, 0)  scale(1.06); }
+    }
+
+    /* ======= Rotating Ashoka Chakra ======= */
+    .chakra-wrap {
+      position: relative;
+      z-index: 2; /* above backgrounds */
+      width: min(48vmin, 420px);
+      aspect-ratio: 1/1;
+      display: grid; place-items: center;
+      filter: drop-shadow(0 6px 20px rgba(0,0,0,.45));
+      animation: floaty 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes floaty {
+      from { transform: translateY(-6px); }
+      to   { transform: translateY(6px); }
+    }
+
+    svg.chakra {
+      width: 100%; height: 100%;
+      animation: spin var(--speed,6s) linear infinite; /* change --speed below to control spin speed */
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Styling for Chakra (navy blue) */
+    .chakra circle.outer { fill: none; stroke: #0a3d91; stroke-width: 10; }
+    .chakra circle.hub   { fill: #0a3d91; }
+    .chakra line.spoke   { stroke: #0a3d91; stroke-width: 6; stroke-linecap: round; }
+
+    /* ======= (Optional) Subtle white gloss on top for depth ======= */
+    .gloss {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(120% 80% at 50% -10%, rgba(255,255,255,.18), transparent 40%);
+      mix-blend-mode: screen;
+      animation: gloss-move 12s ease-in-out infinite alternate;
+    }
+    @keyframes gloss-move {
+      from { transform: translateY(-1%); }
+      to   { transform: translateY(1%); }
+    }
+
+    /* ======= Helper: small caption (you can remove) ======= */
+    .caption {
+      position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 3; color: #fff; opacity: .8; font-size: 14px; letter-spacing: .3px;
+      text-shadow: 0 1px 2px rgba(0,0,0,.65);
+    }
+  </style>
+</head>
+<body>
+  <main class="stage flag-bg">
+    <div class="gloss"></div>
+
+    <!-- Rotating Ashoka Chakra (SVG is built by JS to draw 24 spokes) -->
+    <div class="chakra-wrap">
+      <svg class="chakra" viewBox="0 0 512 512" aria-label="Ashoka Chakra" role="img">
+        <defs>
+          <clipPath id="clipCircle">
+            <circle cx="256" cy="256" r="240" />
+          </clipPath>
+        </defs>
+        <!-- Outer circle -->
+        <circle class="outer" cx="256" cy="256" r="230" />
+        <!-- Hub -->
+        <circle class="hub" cx="256" cy="256" r="22" />
+        <!-- Spokes will be injected by JS for perfect symmetry -->
+        <g id="spokes"></g>
+      </svg>
+    </div>
+
+    <div class="caption"><b style="color: #ece5e7; font-size: 40px">जय हिन्द जय भारत </b></div>
+  </main>
+
+  <script>
+    // === Build 24 spokes dynamically ===
+    (function buildSpokes(){
+      const g = document.getElementById('spokes');
+      const cx = 256, cy = 256;
+      const innerR = 38;   // where spokes start (just outside hub)
+      const outerR = 226;  // where spokes end (just inside rim)
+      const spokes = 24;   // Ashoka Chakra has 24 spokes
+
+      for (let i = 0; i < spokes; i++) {
+        const angle = (i * 360 / spokes) * Math.PI/180;
+        const x1 = cx + innerR * Math.cos(angle);
+        const y1 = cy + innerR * Math.sin(angle);
+        const x2 = cx + outerR * Math.cos(angle);
+        const y2 = cy + outerR * Math.sin(angle);
+        const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        ln.setAttribute('x1', x1.toFixed(3));
+        ln.setAttribute('y1', y1.toFixed(3));
+        ln.setAttribute('x2', x2.toFixed(3));
+        ln.setAttribute('y2', y2.toFixed(3));
+        ln.setAttribute('class', 'spoke');
+        g.appendChild(ln);
+      }
+    })();
+
+    // === Customize spin speed easily ===
+    // document.querySelector('.chakra').style.setProperty('--speed', '8s'); // slower
+    // document.querySelector('.chakra').style.setProperty('--speed', '3s'); // faster
+  </script>
+</body>
+</html>
